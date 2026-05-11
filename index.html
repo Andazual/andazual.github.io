@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Araucaria Atlas Draft</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  >
+
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+
+<body>
+  <header>
+    <div>
+      <h1>Araucaria Atlas — First Draft</h1>
+      <p class="subtitle">
+        Prototype browser viewer for fossil Araucaria records. This is a research draft,
+        not a publication-ready database.
+      </p>
+    </div>
+
+    <div class="badge">Research draft</div>
+  </header>
+
+  <main>
+    <section class="panel warning-panel">
+      <h2>Draft status</h2>
+
+      <p>
+        This prototype is designed for exploratory inspection of fossil occurrence data.
+        Taxonomic vetting, confidence scoring, synonym review, stratigraphic checking,
+        and source validation should be completed before using the dataset for publication.
+      </p>
+
+      <ul>
+        <li>Records are loaded from <code>data/records.json</code></li>
+        <li>Modern coordinates are shown when available</li>
+        <li>Paleocoordinates are shown when supplied in the dataset</li>
+        <li>Paleomap time slices use reconstructed coastline data when available</li>
+      </ul>
+    </section>
+
+    <section class="panel controls-panel">
+      <h2>Filters</h2>
+
+      <div class="controls-grid">
+        <label>
+          Map mode
+          <select id="mapMode">
+            <option value="modern">Modern coordinates</option>
+            <option value="paleo">Paleocoordinates</option>
+            <option value="paleo-time">Paleomap time slice</option>
+          </select>
+        </label>
+
+        <label>
+          Paleomap age / time slice (Ma)
+          <div class="range-row paleo-range-row">
+            <span class="range-end">205 Ma</span>
+            <input id="paleoAge" class="reverse-range" type="range" min="0" max="205" step="1" value="105">
+            <output id="paleoAgeLabel">100 Ma</output>
+            <span class="range-end">0 Ma</span>
+          </div>
+        </label>
+
+        <label>
+          Paleo age filter
+          <select id="ageWindow">
+            <option value="contains">Only records whose age range contains selected Ma</option>
+            <option value="5">Mid-age ±5 Myr</option>
+            <option value="10">Mid-age ±10 Myr</option>
+            <option value="20">Mid-age ±20 Myr</option>
+          </select>
+        </label>
+
+        <label>
+          Taxon
+          <select id="taxonFilter">
+            <option value="ALL">All accepted names</option>
+          </select>
+        </label>
+
+        <label>
+          Major geologic interval
+          <select id="binFilter">
+            <option value="ALL">All intervals</option>
+          </select>
+        </label>
+
+        <label>
+          Specific ICS interval
+          <select id="intervalFilter">
+            <option value="ALL">All specific intervals</option>
+          </select>
+        </label>
+
+        <label>
+          Interval text search
+          <input id="intervalSearch" type="text" placeholder="e.g. Jurassic, Ypresian">
+        </label>
+
+        <label>
+          Oldest age (Ma)
+          <input id="oldestAge" type="number" step="0.1">
+        </label>
+
+        <label>
+          Youngest age (Ma)
+          <input id="youngestAge" type="number" step="0.1">
+        </label>
+
+        <label>
+          Keyword search
+          <input id="keywordSearch" type="text" placeholder="formation, comments, place">
+        </label>
+
+        <label>
+          Country / region search
+          <input id="placeSearch" type="text" placeholder="ZA, Argentina, Queensland">
+        </label>
+      </div>
+
+      <div class="buttons">
+        <button id="resetBtn" type="button">Reset filters</button>
+        <button id="downloadBtn" type="button">Download filtered CSV</button>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Filtered records</span>
+        <strong id="statRecords">–</strong>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Collections</span>
+        <strong id="statCollections">–</strong>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">References</span>
+        <strong id="statReferences">–</strong>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Accepted names</span>
+        <strong id="statTaxa">–</strong>
+      </div>
+    </section>
+
+    <section class="layout-grid">
+      <section class="panel map-panel">
+        <div class="panel-header">
+          <h2>Map view</h2>
+          <div id="mapMeta" class="small-note"></div>
+        </div>
+
+        <div id="map" aria-label="World map of fossil Araucaria records"></div>
+
+        <div class="small-note">
+          Map mode controls whether points are drawn using modern coordinates,
+          paleocoordinates, or paleocoordinates with a reconstructed paleomap time slice.
+        </div>
+
+        <div id="mapLegend" class="small-note"></div>
+      </section>
+
+      <section class="panel side-panel">
+        <h2>Age distribution</h2>
+        <div id="timelineChart" class="timeline-chart"></div>
+
+        <h2 class="top-gap">Selected record</h2>
+        <div id="recordDetail" class="detail-card">
+          Click a point or row to inspect a record.
+        </div>
+      </section>
+    </section>
+
+    <section class="panel table-panel">
+      <div class="panel-header">
+        <h2>Occurrence table</h2>
+        <div class="small-note">
+          Click a row to highlight the same occurrence on the map.
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="recordsTable">
+          <thead>
+            <tr>
+              <th>Occurrence</th>
+              <th>Accepted name</th>
+              <th>Identified name</th>
+              <th>Age</th>
+              <th>Interval</th>
+              <th>Location</th>
+              <th>Formation</th>
+              <th>Environment</th>
+              <th>Reference</th>
+            </tr>
+          </thead>
+
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      <strong>Prototype data source:</strong>
+      fossil occurrence records loaded from the local project data files.
+      Build for internal review only.
+    </p>
+  </footer>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script src="app.js"></script>
+</body>
+</html>

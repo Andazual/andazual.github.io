@@ -1,0 +1,25 @@
+{
+  "major_bin": {
+    "Triassic": "#812B92",
+    "Jurassic": "#34B2C9",
+    "Cretaceous": "#7FC64E",
+    "Paleogene": "#FD9A52",
+    "Neogene": "#FFE619",
+    "Quaternary": "#F9F97F",
+    "Holocene": "#FDEDEC",
+    "Unknown": "#808080"
+  },
+  "interval": {
+    "Hettangian": "#4EB3D3",
+    "Sinemurian": "#67BCD8",
+    "Pliensbachian": "#80C5DD",
+    "Toarcian": "#99CEE3",
+    "Aalenian": "#9AD9DD",
+    "Bajocian": "#A6DDE0",
+    "Bathonian": "#B3E2E3",
+    "Callovian": "#BFE7E5",
+    "Oxfordian": "#BFE7F1",
+    "Kimmeridgian": "#CCECF4",
+    "Tithonian": "#D9F1F7"
+  }
+}

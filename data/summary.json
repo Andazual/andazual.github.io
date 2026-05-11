@@ -1,0 +1,37 @@
+{
+  "record_count": 131,
+  "collection_count": 111,
+  "reference_count": 44,
+  "accepted_name_count": 21,
+  "youngest_ma": 0.0,
+  "oldest_ma": 201.4,
+  "major_bins": {
+    "Quaternary": 39,
+    "Cretaceous": 34,
+    "Paleogene": 34,
+    "Jurassic": 13,
+    "Neogene": 11
+  },
+  "accepted_names": {
+    "Araucaria": 96,
+    "Araucaria longifolia": 4,
+    "Araucaria lignitici": 4,
+    "Araucaria jeffreyi": 3,
+    "Araucaria nathorsti": 2,
+    "Araucaria annulata": 2,
+    "Araucaria grandifolia": 2,
+    "Araucaria fimbriatus": 2,
+    "Araucaria balcombensis": 2,
+    "Araucaria taeriensis": 2,
+    "Araucaria bladenensis": 2,
+    "Araucaria prominens": 1,
+    "Araucaria readiae": 1,
+    "Araucaria uncinatus": 1,
+    "Araucaria hastiensis": 1,
+    "Araucaria planus": 1,
+    "Araucaria marensii": 1,
+    "Araucaria darlingtonensis": 1,
+    "Araucaria megastrobilii": 1,
+    "Araucaria lefipanensis": 1
+  }
+}
